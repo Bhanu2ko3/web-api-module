@@ -24,10 +24,19 @@ router.get('/:vehicleId/pings', (req, res) => {
 router.post('/:vehicleId/pings', (req, res) => {
   const { vehicleId } = req.params;
 
-  // Require X-API-Key header. Return 401 if header absent.
-  const apiKey = req.get('X-API-Key') || req.headers['x-api-key'];
+  // Retrieve API key from Authorization header or custom X-API-Key header
+  let apiKey = req.get('X-API-Key');
+  const authHeader = req.get('Authorization');
+  if (authHeader) {
+    const match = authHeader.match(/^x-api-key\s*:\s*(\S+)/i) || authHeader.match(/^x-api-key\s+(\S+)/i);
+    if (match) {
+      apiKey = match[1];
+    }
+  }
+
+  // Return 401 if API key is absent
   if (!apiKey) {
-    return res.status(401).json({ error: 'Unauthorized: X-API-Key header missing' });
+    return res.status(401).json({ error: 'Unauthorized: API Key missing' });
   }
 
   // Parse numeric vehicle ID to check if it's in the vehicles array
