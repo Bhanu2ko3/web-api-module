@@ -1,6 +1,6 @@
 # Vehicle Tracking Web API - Express Server
 
-This repository contains a modularized, robust Express-based Web API designed for vehicle tracking and telemetry ping submission. 
+This repository contains a modularized, robust Express-based Web API designed for vehicle tracking and telemetry ping submission, fully integrated with MongoDB Atlas.
 
 ### Student Identification
 * **Index Number**: `COBSCOMP251P-082`
@@ -8,24 +8,41 @@ This repository contains a modularized, robust Express-based Web API designed fo
 ---
 
 ## Features
+- **MongoDB Atlas Integration**: Relies on a cloud MongoDB database for persistent, dynamic storage using Mongoose.
+- **Database Migration**: Includes `seedToAtlas.js` to clear and migrate provinces, districts, stations, vehicles, and pings from `seed.json` to the cloud.
+- **Environment Variables Config**: Managed securely using a `.env` file.
 - **Modular Routing**: Extracted endpoints into decoupled router files under `routes/`.
-- **Telemetry Pings logging (`POST`)**: Register coordinates and speed with automated timestamping and ETag/Location/Last-Modified headers.
+- **Telemetry Pings logging (`POST`)**: Registers coordinates and speed with automated incrementing IDs, timestamping, and ETag/Location/Last-Modified headers.
 - **Strict HTTP Headers Validation & Authentication**:
   - `Accept` header validation: Responds with `406 Not Acceptable` if the client does not accept `application/json`.
   - `Content-Type` validation: Responds with `415 Unsupported Media Type` if `POST` payloads are not `application/json`.
   - `Authorization` (POST routes): Responds with `401 Unauthorized` or `403 Forbidden` checking the `Authorization: X-API-Key: {key}` scheme.
-  - `Basic Authentication` (GET routes): Protects all read-only endpoints using Basic Auth. Requires username `"police"` and password `"nibm2024"`. If header is absent, returns `401` with `WWW-Authenticate: Basic realm="Police API"`, and `403` on incorrect credentials.
+  - `Basic Authentication` (GET routes): Protects all read-only endpoints using Basic Auth. Credentials are loaded from environment variables (`API_USERNAME` & `API_PASSWORD`). If headers are absent, returns `401` with `WWW-Authenticate: Basic realm="Police API"`, and `403` on incorrect credentials.
 
 ---
 
 ## Installation & Setup
 
-1. **Install Dependencies**:
+1. **Configure Environment Variables**:
+   Create a `.env` file in the root directory following the pattern in `.env.example`:
+   ```env
+   MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/<database>?retryWrites=true&w=majority
+   API_USERNAME=police
+   API_PASSWORD=nibm2024
+   ```
+
+2. **Install Dependencies**:
    ```bash
    npm install
    ```
 
-2. **Start the Express Server**:
+3. **Seed Database to MongoDB Atlas (Optional)**:
+   Ensure your `.env` is populated with correct MongoDB URI, and run the seeding script:
+   ```bash
+   node seedToAtlas.js
+   ```
+
+4. **Start the Express Server**:
    ```bash
    npm start
    ```
@@ -36,6 +53,7 @@ This repository contains a modularized, robust Express-based Web API designed fo
 ## API Documentation
 
 ### 1. General Seed Data Routes
+*All GET routes require Basic Authentication.*
 
 * **Provinces**:
   - `GET /provinces` - Fetch all provinces.
@@ -53,12 +71,12 @@ This repository contains a modularized, robust Express-based Web API designed fo
 ### 2. Vehicle Pings Routes
 
 #### `POST /vehicles/:vehicleId/pings`
-Registers a new telemetry ping for a vehicle.
+Registers a new telemetry ping for a vehicle in MongoDB Atlas.
 
 * **Headers**:
   - `Accept`: `application/json`
   - `Content-Type`: `application/json`
-  - `Authorization`: `X-API-Key: key_v{vehicleId}` (e.g. `X-API-Key: key_v01` for vehicle `v-01`)
+  - `X-API-Key` or `Authorization`: `key_v{vehicleId}` (e.g. `key_v01` for vehicle `v-01`)
 * **Request Body**:
   ```json
   {
@@ -72,18 +90,30 @@ Registers a new telemetry ping for a vehicle.
     - `Location`: `/vehicles/:vehicleId/pings/:pingId`
     - `ETag`: `"{pingId}"`
     - `Last-Modified`: `<HTTP Date>`
-  - **Body**: The generated ping object.
+  - **Body**: The generated ping object saved to database.
+
+#### `GET /vehicles/:vehicleId/pings`
+Fetch all location pings for a specific vehicle from the database.
 
 #### `GET /vehicles/:vehicleId/pings/:pingId`
-Fetch a specific ping for a vehicle.
-* **Response**: `200 OK` with the ping object, or `404 Not Found` if the vehicle or ping does not exist.
+Fetch a specific location ping for a vehicle.
 
 ---
 
 ## How to Test
 
-### Integration Test Script
-Run the pre-configured integration tests verifying header constraints and validation logic:
+Using `curl` to test endpoints:
+
+### GET Request Test (Basic Authentication)
 ```bash
-node /home/codebro/.gemini/antigravity-ide/brain/e028b41a-7049-4b9d-833b-5a3a78fb8f48/scratch/test_endpoints.js
+curl -i -u police:nibm2024 http://localhost:3001/provinces
+```
+
+### POST Request Test (Send Ping Body)
+```bash
+curl -i -X POST \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: key_v01" \
+  -d '{"latitude": 6.9271, "longitude": 79.8612, "speed": 45.5}' \
+  http://localhost:3001/vehicles/v-01/pings
 ```
