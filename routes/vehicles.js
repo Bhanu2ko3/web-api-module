@@ -3,8 +3,9 @@ const router = express.Router();
 const { deviceKeys } = require('../db');
 const Vehicle = require('../models/Vehicle');
 const Ping = require('../models/Ping');
+const jwtAuth = require('../middlewares/jwtAuth');
 
-router.get('/', async (req, res) => {
+router.get('/', jwtAuth, async (req, res) => {
   try {
     const vehicles = await Vehicle.find({});
     res.json(vehicles);
@@ -13,7 +14,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.get('/:vehicleId', async (req, res) => {
+router.get('/:vehicleId', jwtAuth, async (req, res) => {
   try {
     const idMatch = req.params.vehicleId.match(/^v-(\d+)$/);
     const numericId = idMatch ? parseInt(idMatch[1], 10) : parseInt(req.params.vehicleId, 10);
@@ -33,7 +34,7 @@ router.get('/:vehicleId', async (req, res) => {
   }
 });
 
-router.get('/:vehicleId/pings', async (req, res) => {
+router.get('/:vehicleId/pings', jwtAuth, async (req, res) => {
   try {
     const idMatch = req.params.vehicleId.match(/^v-(\d+)$/);
     const numericId = idMatch ? parseInt(idMatch[1], 10) : parseInt(req.params.vehicleId, 10);
@@ -119,7 +120,7 @@ router.post('/:vehicleId/pings', async (req, res) => {
   }
 });
 
-router.get('/:vehicleId/pings/:pingId', async (req, res) => {
+router.get('/:vehicleId/pings/:pingId', jwtAuth, async (req, res) => {
   try {
     const { vehicleId, pingId } = req.params;
 

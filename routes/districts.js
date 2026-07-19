@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const District = require('../models/District');
+const jwtAuth = require('../middlewares/jwtAuth');
 
-router.get('/', async (req, res) => {
+router.get('/', jwtAuth, async (req, res) => {
   try {
     const districts = await District.find({});
     res.json(districts);
@@ -11,7 +12,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.get('/:districtId', async (req, res) => {
+router.get('/:districtId', jwtAuth, async (req, res) => {
   try {
     const district = await District.findOne({ id: parseInt(req.params.districtId) });
     if (district) {
