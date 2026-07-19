@@ -7,6 +7,33 @@ This repository contains a modularized, robust Express-based Web API designed fo
 
 ---
 
+## File Structure
+```text
+express-app/
+├── models/                  # Mongoose Database Models
+│   ├── District.js
+│   ├── Ping.js
+│   ├── Province.js
+│   ├── Station.js
+│   └── Vehicle.js
+├── routes/                  # Express Router Modules
+│   ├── districts.js
+│   ├── provinces.js
+│   ├── stations.js
+│   └── vehicles.js
+├── .env                     # Local Environment Settings (ignored by git)
+├── .env.example             # Template for Environment Variables
+├── .gitignore               # Ignored Git Files
+├── db.js                    # MongoDB Connection Handler
+├── index.js                 # App Entry Point & Middleware
+├── package.json             # NPM package configurations
+├── README.md                # Documentation File
+├── seed.json                # Seed raw data
+└── seedToAtlas.js           # Database Migration Seeding Script
+```
+
+---
+
 ## Features
 - **MongoDB Atlas Integration**: Relies on a cloud MongoDB database for persistent, dynamic storage using Mongoose.
 - **Database Migration**: Includes `seedToAtlas.js` to clear and migrate provinces, districts, stations, vehicles, and pings from `seed.json` to the cloud.
