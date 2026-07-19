@@ -6,7 +6,7 @@ const User = require('../models/User');
 
 router.post('/register', async (req, res) => {
   try {
-    const { username, password, role } = req.body;
+    const { username, password } = req.body;
     if (!username || !password) {
       return res.status(400).json({ error: 'Username and password are required' });
     }
@@ -16,20 +16,11 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ error: 'Username already exists' });
     }
 
-    let userRole = 'DISPATCHER';
-    if (role) {
-      const normalizedRole = role.toUpperCase();
-      if (!['ADMIN', 'DISPATCHER'].includes(normalizedRole)) {
-        return res.status(400).json({ error: 'Invalid role. Allowed roles are ADMIN or DISPATCHER' });
-      }
-      userRole = normalizedRole;
-    }
-
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = new User({
       username,
       password: hashedPassword,
-      role: userRole
+      role: 'DISPATCHER'
     });
 
     await newUser.save();
