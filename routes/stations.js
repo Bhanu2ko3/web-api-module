@@ -1,17 +1,26 @@
 const express = require('express');
 const router = express.Router();
-const { seedData } = require('../db');
+const Station = require('../models/Station');
 
-router.get('/', (req, res) => {
-  res.json(seedData.stations);
+router.get('/', async (req, res) => {
+  try {
+    const stations = await Station.find({});
+    res.json(stations);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
-router.get('/:stationId', (req, res) => {
-  const station = seedData.stations.find(s => s.id === parseInt(req.params.stationId));
-  if (station) {
-    res.json(station);
-  } else {
-    res.status(404).json({ error: 'Station not found' });
+router.get('/:stationId', async (req, res) => {
+  try {
+    const station = await Station.findOne({ id: parseInt(req.params.stationId) });
+    if (station) {
+      res.json(station);
+    } else {
+      res.status(404).json({ error: 'Station not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 

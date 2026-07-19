@@ -1,17 +1,26 @@
 const express = require('express');
 const router = express.Router();
-const { seedData } = require('../db');
+const District = require('../models/District');
 
-router.get('/', (req, res) => {
-  res.json(seedData.districts);
+router.get('/', async (req, res) => {
+  try {
+    const districts = await District.find({});
+    res.json(districts);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
-router.get('/:districtId', (req, res) => {
-  const district = seedData.districts.find(d => d.id === parseInt(req.params.districtId));
-  if (district) {
-    res.json(district);
-  } else {
-    res.status(404).json({ error: 'District not found' });
+router.get('/:districtId', async (req, res) => {
+  try {
+    const district = await District.findOne({ id: parseInt(req.params.districtId) });
+    if (district) {
+      res.json(district);
+    } else {
+      res.status(404).json({ error: 'District not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 

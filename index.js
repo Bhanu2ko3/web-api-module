@@ -1,4 +1,6 @@
+require('dotenv').config();
 const express = require('express');
+const { connectDB } = require('./db');
 const app = express();
 const port = process.env.PORT || 3001;
 
@@ -6,12 +8,10 @@ app.use(express.json());
 
 // Accept & Content-Type validation middleware
 app.use((req, res, next) => {
-  // Return 406 if Accept header is present and does not support application/json
   if (req.get('Accept') && !req.accepts('json')) {
     return res.status(406).json({ error: 'Not Acceptable: Accept header must support application/json' });
   }
 
-  // Return 415 if Content-Type is not application/json for POST/PUT requests
   if (req.method === 'POST' || req.method === 'PUT') {
     const contentType = req.get('Content-Type');
     if (!contentType || !req.is('json')) {
@@ -42,7 +42,7 @@ app.use((req, res, next) => {
     const username = parts[0];
     const password = parts.slice(1).join(':');
 
-    if (username !== 'police' || password !== 'nibm2024') {
+    if (username !== process.env.API_USERNAME || password !== process.env.API_PASSWORD) {
       return res.status(403).json({ error: 'Forbidden: Access denied' });
     }
   }
@@ -55,7 +55,6 @@ const districtsRouter = require('./routes/districts');
 const stationsRouter = require('./routes/stations');
 const vehiclesRouter = require('./routes/vehicles');
 
-
 // Root endpoint
 app.get('/', (req, res) => {
   res.json({ status: 'ok', session: 'NB6007CEM s2' });
@@ -67,6 +66,12 @@ app.use('/districts', districtsRouter);
 app.use('/stations', stationsRouter);
 app.use('/vehicles', vehiclesRouter);
 
-app.listen(port, () => {
-  console.log(`Server listening on port ${port}`);
+// Connect database and start server
+connectDB().then(() => {
+  app.listen(port, () => {
+    console.log(`Server listening on port ${port}`);
+  });
+}).catch(err => {
+  console.error("Database connection failed:", err);
+  process.exit(1);
 });
