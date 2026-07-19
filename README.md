@@ -16,6 +16,9 @@ express-app/
 │   ├── Province.js
 │   ├── Station.js
 │   └── Vehicle.js
+├── middlewares/             # Express Middleware Files
+│   ├── basicAuth.js
+│   └── validation.js
 ├── routes/                  # Express Router Modules
 │   ├── districts.js
 │   ├── provinces.js
