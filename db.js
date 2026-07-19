@@ -6,9 +6,10 @@ const User = require('./models/User');
 const deviceKeys = {};
 
 async function seedAdmin() {
-  const adminCount = await User.countDocuments({ role: 'ADMIN' });
-  if (adminCount === 0) {
-    const username = process.env.DEFAULT_ADMIN_USERNAME || 'admin';
+  const username = process.env.DEFAULT_ADMIN_USERNAME || 'admin';
+  const adminExists = await User.findOne({ username });
+  
+  if (!adminExists) {
     const password = process.env.DEFAULT_ADMIN_PASSWORD || 'adminPass123';
     const hashedPassword = await bcrypt.hash(password, 10);
 
